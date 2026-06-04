@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salon Éclat — Réservation en ligne</title>
+<style>
+  :root {
+    --bg: #faf6f2;
+    --surface: #ffffff;
+    --ink: #2b2320;
+    --ink-soft: #7a6f6a;
+    --accent: #a8453b;
+    --accent-soft: #f3d9d4;
+    --gold: #c9a36a;
+    --border: #ebe3dc;
+    --success: #2d7a4f;
+    --shadow: 0 2px 8px rgba(43, 35, 32, 0.06);
+    --shadow-lg: 0 10px 30px rgba(43, 35, 32, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.5;
+    padding: 20px;
+  }
+
+  .container { max-width: 760px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 32px 16px 24px;
+  }
+  .brand {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-weight: 400;
+    letter-spacing: 2px;
+    color: var(--ink);
+  }
+  .brand span { color: var(--accent); font-style: italic; }
+  .tagline {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    margin-top: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .gold-line {
+    width: 60px;
+    height: 2px;
+    background: var(--gold);
+    margin: 16px auto 0;
+  }
+
+  /* Stepper */
+  .stepper {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px 0 28px;
+    flex-wrap: wrap;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+  }
+  .step .num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .step.active .num { background: var(--accent); color: white; border-color: var(--accent); }
+  .step.done .num { background: var(--success); color: white; border-color: var(--success); }
+  .step.done .num::before { content: "✓"; }
+  .step.done .num span { display: none; }
+  .step-sep { color: var(--border); }
+
+  /* Card / panel */
+  .panel {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .panel h2 {
+    font-family: 'Georgia', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+  .panel .hint {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+
+  /* Services */
+  .services { display: grid; gap: 12px; }
+  @media (min-width: 600px) { .services { grid-template-columns: 1fr 1fr; } }
+  .service {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    background: var(--surface);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .service:hover { border-color: var(--gold); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .service.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .service-info .name { font-weight: 600; font-size: 1rem; }
+  .service-info .meta { color: var(--ink-soft); font-size: 0.85rem; margin-top: 2px; }
+  .service-price { font-weight: 700; color: var(--accent); font-size: 1.05rem; white-space: nowrap; }
+
+  /* Date input */
+  .date-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  input[type="date"] {
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: var(--surface);
+    color: var(--ink);
+    flex: 1;
+    min-width: 200px;
+  }
+  input[type="date"]:focus { outline: none; border-color: var(--accent); }
+  .day-label { color: var(--ink-soft); font-size: 0.9rem; }
+
+  /* Slots */
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 8px;
+  }
+  .slot {
+    padding: 10px 8px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .slot:hover:not(:disabled) { border-color: var(--gold); }
+  .slot.selected { background: var(--accent); color: white; border-color: var(--accent); }
+  .slot:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+  .no-slots {
+    color: var(--ink-soft);
+    font-style: italic;
+    padding: 12px 0;
+  }
+
+  /* Form */
+  .form-grid { display: grid; gap: 14px; }
+  @media (min-width: 600px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .form-grid .full { grid-column: 1 / -1; }
+  }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .field .err {
+    color: var(--accent);
+    font-size: 0.8rem;
+    margin-top: 4px;
+    display: none;
+  }
+  .field.invalid input, .field.invalid textarea { border-color: var(--accent); }
+  .field.invalid .err { display: block; }
+
+  /* Summary box */
+  .summary {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 0.92rem;
+  }
+  .summary strong { color: var(--accent); }
+  .summary .line { margin: 2px 0; }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  button.primary, button.secondary {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  button.primary {
+    background: var(--accent);
+    color: white;
+    flex: 1;
+    min-width: 140px;
+  }
+  button.primary:hover:not(:disabled) { background: #8e3830; }
+  button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.secondary {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 2px solid var(--border);
+  }
+  button.secondary:hover { border-color: var(--ink-soft); color: var(--ink); }
+
+  /* Confirmation */
+  .confirm {
+    text-align: center;
+    padding: 24px;
+  }
+  .confirm .check {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--success);
+    color: white;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    animation: pop 0.4s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+  .confirm h2 {
+    font-family: 'Georgia', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    margin-bottom: 6px;
+  }
+  .confirm .ref {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    margin-bottom: 18px;
+  }
+  .confirm .details {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: left;
+    max-width: 360px;
+    margin: 0 auto 18px;
+  }
+  .confirm .details .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.92rem;
+  }
+  .confirm .details .row:last-child { border-bottom: none; font-weight: 700; }
+  .confirm .details .row .lbl { color: var(--ink-soft); }
+
+  /* Hidden state */
+  .hidden { display: none !important; }
+
+  footer {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    padding: 24px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="brand">Salon <span>Éclat</span></div>
+    <div class="gold-line"></div>
+    <div class="tagline">Coiffure · Beauté · Bien-être</div>
+  </header>
+
+  <div class="stepper" id="stepper">
+    <div class="step active" data-step="1"><div class="num"><span>1</span></div>Service</div>
+    <div class="step-sep">—</div>
+    <div class="step" data-step="2"><div class="num"><span>2</span></div>Date</div>
+    <div class="step-sep">—</div>
+    <div class="step" data-step="3"><div class="num"><span>3</span></div>Horaire</div>
+    <div class="step-sep">—</div>
+    <div class="step" data-step="4"><div class="num"><span>4</span></div>Vos infos</div>
+  </div>
+
+  <!-- Booking form -->
+  <div id="bookingFlow">
+
+    <!-- Step 1: Service -->
+    <section class="panel" id="panel-1">
+      <h2>Choisissez votre prestation</h2>
+      <p class="hint">Sélectionnez le service souhaité.</p>
+      <div class="services" id="services"></div>
+    </section>
+
+    <!-- Step 2: Date -->
+    <section class="panel hidden" id="panel-2">
+      <h2>Choisissez une date</h2>
+      <p class="hint">Le salon est ouvert du lundi au samedi, de 9h à 19h.</p>
+      <div class="date-row">
+        <input type="date" id="dateInput">
+        <span class="day-label" id="dayLabel"></span>
+      </div>
+      <div class="btn-row">
+        <button class="secondary" data-back="1">← Retour</button>
+        <button class="primary" id="toStep3" disabled>Voir les créneaux →</button>
+      </div>
+    </section>
+
+    <!-- Step 3: Slot -->
+    <section class="panel hidden" id="panel-3">
+      <h2>Choisissez un horaire</h2>
+      <p class="hint" id="slotHint">Les horaires barrés sont déjà réservés.</p>
+      <div class="slots" id="slots"></div>
+      <div class="btn-row">
+        <button class="secondary" data-back="2">← Retour</button>
+        <button class="primary" id="toStep4" disabled>Continuer →</button>
+      </div>
+    </section>
+
+    <!-- Step 4: Info -->
+    <section class="panel hidden" id="panel-4">
+      <h2>Vos informations</h2>
+      <div class="summary" id="summary"></div>
+      <div class="form-grid">
+        <div class="field" id="f-name">
+          <label for="cName">Nom complet *</label>
+          <input type="text" id="cName" autocomplete="name" required>
+          <div class="err">Merci d'indiquer votre nom.</div>
+        </div>
+        <div class="field" id="f-phone">
+          <label for="cPhone">Téléphone *</label>
+          <input type="tel" id="cPhone" autocomplete="tel" placeholder="06 12 34 56 78" required>
+          <div class="err">Téléphone invalide (minimum 10 chiffres).</div>
+        </div>
+        <div class="field full" id="f-email">
+          <label for="cEmail">Email *</label>
+          <input type="email" id="cEmail" autocomplete="email" required>
+          <div class="err">Adresse email invalide.</div>
+        </div>
+        <div class="field full">
+          <label for="cNote">Remarques (optionnel)</label>
+          <textarea id="cNote" placeholder="Cheveux longs, allergie, demande particulière…"></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="secondary" data-back="3">← Retour</button>
+        <button class="primary" id="confirmBtn">Confirmer la réservation</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Confirmation -->
+  <section class="panel confirm hidden" id="confirmation">
+    <div class="check">✓</div>
+    <h2>Réservation confirmée !</h2>
+    <div class="ref" id="bookingRef"></div>
+    <div class="details" id="confirmDetails"></div>
+    <button class="primary" id="newBookingBtn">Nouvelle réservation</button>
+  </section>
+
+  <footer>
+    Salon Éclat · Démo de réservation en ligne · Données stockées localement dans votre navigateur
+  </footer>
+
+</div>
+
+<script>
+  // ----- Configuration -----
+  const SERVICES = [
+    { id: 'coupe-h',   name: 'Coupe homme',      duration: 30, price: 25 },
+    { id: 'coupe-f',   name: 'Coupe femme',      duration: 45, price: 38 },
+    { id: 'brushing',  name: 'Brushing',         duration: 30, price: 22 },
+    { id: 'coupe-br',  name: 'Coupe + Brushing', duration: 60, price: 50 },
+    { id: 'couleur',   name: 'Couleur',          duration: 90, price: 65 },
+    { id: 'meches',    name: 'Mèches / Balayage', duration: 120, price: 85 },
+  ];
+
+  const OPEN_HOUR = 9;       // 9:00
+  const CLOSE_HOUR = 19;     // 19:00 (last slot must end by 19:00)
+  const SLOT_STEP = 15;      // minutes
+  const CLOSED_DAY = 0;      // Sunday (0=Sunday in JS)
+  const STORAGE_KEY = 'salonEclatBookings';
+
+  // ----- State -----
+  let state = {
+    step: 1,
+    service: null,
+    date: null,    // 'YYYY-MM-DD'
+    slot: null,    // 'HH:MM'
+  };
+
+  // ----- DOM refs -----
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  // ----- Storage helpers -----
+  function loadBookings() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch { return []; }
+  }
+  function saveBookings(arr) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+  }
+
+  // ----- Stepper -----
+  function setStep(n) {
+    state.step = n;
+    $$('.panel').forEach(p => p.classList.add('hidden'));
+    const target = document.getElementById('panel-' + n);
+    if (target) target.classList.remove('hidden');
+    $$('#stepper .step').forEach(s => {
+      const sn = +s.dataset.step;
+      s.classList.toggle('active', sn === n);
+      s.classList.toggle('done', sn < n);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ----- Step 1: render services -----
+  function renderServices() {
+    const wrap = $('#services');
+    wrap.innerHTML = '';
+    SERVICES.forEach(s => {
+      const el = document.createElement('div');
+      el.className = 'service';
+      el.dataset.id = s.id;
+      el.innerHTML = `
+        <div class="service-info">
+          <div class="name">${s.name}</div>
+          <div class="meta">${formatDuration(s.duration)}</div>
+        </div>
+        <div class="service-price">${s.price} €</div>
+      `;
+      el.addEventListener('click', () => selectService(s));
+      wrap.appendChild(el);
+    });
+  }
+
+  function selectService(s) {
+    state.service = s;
+    $$('.service').forEach(el => el.classList.toggle('selected', el.dataset.id === s.id));
+    setTimeout(() => setStep(2), 200);
+  }
+
+  function formatDuration(min) {
+    if (min < 60) return `${min} min`;
+    const h = Math.floor(min / 60), m = min % 60;
+    return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`;
+  }
+
+  // ----- Step 2: date -----
+  const dateInput = $('#dateInput');
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  dateInput.min = today.toISOString().split('T')[0];
+
+  const DAY_NAMES = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  dateInput.addEventListener('input', () => {
+    const val = dateInput.value;
+    const btn = $('#toStep3');
+    if (!val) { btn.disabled = true; $('#dayLabel').textContent = ''; return; }
+    const d = new Date(val + 'T00:00');
+    const dayIdx = d.getDay();
+    const dayName = DAY_NAMES[dayIdx];
+    if (dayIdx === CLOSED_DAY) {
+      $('#dayLabel').textContent = `${dayName} — fermé`;
+      $('#dayLabel').style.color = 'var(--accent)';
+      btn.disabled = true;
+    } else {
+      $('#dayLabel').textContent = dayName;
+      $('#dayLabel').style.color = '';
+      btn.disabled = false;
+    }
+  });
+
+  $('#toStep3').addEventListener('click', () => {
+    state.date = dateInput.value;
+    renderSlots();
+    setStep(3);
+  });
+
+  // ----- Step 3: slots -----
+  function renderSlots() {
+    const wrap = $('#slots');
+    wrap.innerHTML = '';
+    state.slot = null;
+    $('#toStep4').disabled = true;
+
+    const slots = generateSlots();
+    const blocked = blockedRanges(state.date);
+
+    if (!slots.length) {
+      wrap.innerHTML = '<div class="no-slots">Aucun créneau disponible ce jour.</div>';
+      return;
+    }
+
+    slots.forEach(slot => {
+      const btn = document.createElement('button');
+      btn.className = 'slot';
+      btn.type = 'button';
+      btn.textContent = slot;
+      const conflict = slotConflicts(slot, state.service.duration, blocked);
+      if (conflict) btn.disabled = true;
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        state.slot = slot;
+        $$('.slot').forEach(s => s.classList.remove('selected'));
+        btn.classList.add('selected');
+        $('#toStep4').disabled = false;
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function generateSlots() {
+    const out = [];
+    const dur = state.service.duration;
+    for (let m = OPEN_HOUR * 60; m + dur <= CLOSE_HOUR * 60; m += SLOT_STEP) {
+      const h = Math.floor(m / 60), mm = m % 60;
+      out.push(`${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`);
+    }
+    return out;
+  }
+
+  function blockedRanges(date) {
+    return loadBookings()
+      .filter(b => b.date === date && b.status !== 'cancelled')
+      .map(b => {
+        const start = toMinutes(b.slot);
+        return { start, end: start + b.duration };
+      });
+  }
+
+  function toMinutes(hhmm) {
+    const [h, m] = hhmm.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function slotConflicts(slot, duration, blocked) {
+    const start = toMinutes(slot);
+    const end = start + duration;
+    return blocked.some(b => start < b.end && end > b.start);
+  }
+
+  $('#toStep4').addEventListener('click', () => {
+    updateSummary();
+    setStep(4);
+  });
+
+  // ----- Step 4: form & submission -----
+  function updateSummary() {
+    const d = new Date(state.date + 'T00:00');
+    const dayName = DAY_NAMES[d.getDay()];
+    const formattedDate = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('#summary').innerHTML = `
+      <div class="line"><strong>${state.service.name}</strong> · ${formatDuration(state.service.duration)} · ${state.service.price} €</div>
+      <div class="line">${dayName} ${formattedDate} à <strong>${state.slot}</strong></div>
+    `;
+  }
+
+  // Back buttons
+  $$('[data-back]').forEach(btn => {
+    btn.addEventListener('click', () => setStep(+btn.dataset.back));
+  });
+
+  // Validation helpers
+  function validateName() {
+    const v = $('#cName').value.trim();
+    const ok = v.length >= 2;
+    $('#f-name').classList.toggle('invalid', !ok);
+    return ok;
+  }
+  function validatePhone() {
+    const v = $('#cPhone').value.replace(/\D/g, '');
+    const ok = v.length >= 10;
+    $('#f-phone').classList.toggle('invalid', !ok);
+    return ok;
+  }
+  function validateEmail() {
+    const v = $('#cEmail').value.trim();
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    $('#f-email').classList.toggle('invalid', !ok);
+    return ok;
+  }
+
+  ['cName','cPhone','cEmail'].forEach(id => {
+    $('#' + id).addEventListener('blur', () => {
+      if (id === 'cName') validateName();
+      if (id === 'cPhone') validatePhone();
+      if (id === 'cEmail') validateEmail();
+    });
+  });
+
+  $('#confirmBtn').addEventListener('click', () => {
+    const okN = validateName(), okP = validatePhone(), okE = validateEmail();
+    if (!(okN && okP && okE)) return;
+
+    const blocked = blockedRanges(state.date);
+    if (slotConflicts(state.slot, state.service.duration, blocked)) {
+      alert("Ce créneau vient d'être réservé, merci d'en choisir un autre.");
+      setStep(3); renderSlots();
+      return;
+    }
+
+    const booking = {
+      id: 'RDV-' + Date.now().toString(36).toUpperCase(),
+      service: state.service.name,
+      serviceId: state.service.id,
+      duration: state.service.duration,
+      price: state.service.price,
+      date: state.date,
+      slot: state.slot,
+      customer: {
+        name: $('#cName').value.trim(),
+        phone: $('#cPhone').value.trim(),
+        email: $('#cEmail').value.trim(),
+        note: $('#cNote').value.trim(),
+      },
+      createdAt: new Date().toISOString(),
+      status: 'confirmed',
+    };
+
+    const all = loadBookings();
+    all.push(booking);
+    saveBookings(all);
+
+    showConfirmation(booking);
+  });
+
+  function showConfirmation(b) {
+    $('#bookingFlow').classList.add('hidden');
+    $('#stepper').classList.add('hidden');
+    $('#confirmation').classList.remove('hidden');
+    $('#bookingRef').textContent = 'Référence : ' + b.id;
+    const d = new Date(b.date + 'T00:00');
+    const formattedDate = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('#confirmDetails').innerHTML = `
+      <div class="row"><span class="lbl">Prestation</span><span>${b.service}</span></div>
+      <div class="row"><span class="lbl">Date</span><span>${formattedDate}</span></div>
+      <div class="row"><span class="lbl">Heure</span><span>${b.slot}</span></div>
+      <div class="row"><span class="lbl">Durée</span><span>${formatDuration(b.duration)}</span></div>
+      <div class="row"><span class="lbl">Au nom de</span><span>${b.customer.name}</span></div>
+      <div class="row"><span class="lbl">Total</span><span>${b.price} €</span></div>
+    `;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('#newBookingBtn').addEventListener('click', () => {
+    state = { step: 1, service: null, date: null, slot: null };
+    ['cName','cPhone','cEmail','cNote'].forEach(id => $('#' + id).value = '');
+    ['f-name','f-phone','f-email'].forEach(id => $('#' + id).classList.remove('invalid'));
+    dateInput.value = '';
+    $('#dayLabel').textContent = '';
+    $('#toStep3').disabled = true;
+    $('#toStep4').disabled = true;
+    $$('.service').forEach(s => s.classList.remove('selected'));
+    $('#bookingFlow').classList.remove('hidden');
+    $('#stepper').classList.remove('hidden');
+    $('#confirmation').classList.add('hidden');
+    setStep(1);
+  });
+
+  // ----- Init -----
+  renderServices();
+</script>
+
+</body>
+</html>
