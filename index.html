@@ -696,21 +696,87 @@
 </div>
 
 <script>
-  // ----- Configuration -----
-  const SERVICES = [
-    { id: 'coupe-h',   name: 'Coupe homme',       duration: 30, price: 25 },
-    { id: 'coupe-f',   name: 'Coupe femme',       duration: 45, price: 38 },
-    { id: 'brushing',  name: 'Brushing',          duration: 30, price: 22 },
-    { id: 'coupe-br',  name: 'Coupe + Brushing',  duration: 60, price: 50 },
-    { id: 'couleur',   name: 'Couleur',           duration: 90, price: 65 },
-    { id: 'meches',    name: 'Mèches / Balayage', duration: 120, price: 85 },
-  ];
+  // ============================================================
+  // 🎨 CONFIGURATION CLIENT — Personnalisez TOUT ici
+  // ============================================================
+  // Pour chaque nouveau prospect : changez les valeurs ci-dessous
+  // (nom, couleurs, services, horaires) et redéployez. ~30 secondes.
+  // ============================================================
+  const SALON_CONFIG = {
+    // --- Identité ---
+    id: 'salon-eclat',                           // sert de clé de stockage (lettres/chiffres/tirets uniquement)
+    brandPrefix: 'Salon',                        // 1ʳᵉ partie du nom (couleur normale)
+    brandAccent: 'Éclat',                        // 2ᵉ partie (couleur accent + italique)
+    tagline: 'Coiffure · Beauté · Bien-être',
+    pageTitle: 'Salon Éclat — Réservation en ligne',
 
-  const OPEN_HOUR = 9;
-  const CLOSE_HOUR = 19;
-  const SLOT_STEP = 15;
-  const CLOSED_DAYS = [0]; // 0 = Sunday
-  const STORAGE_KEY = 'salonEclatBookings';
+    // --- Charte graphique ---
+    accentColor: '#a8453b',                      // couleur principale (boutons, sélection, prix)
+    goldColor: '#c9a36a',                        // couleur secondaire (badges "aujourd'hui", filet sous le logo)
+    currency: '$',                               // symbole monétaire ($, €, CHF, …)
+
+    // --- Horaires d'ouverture ---
+    openHour: 9,                                 // 9h00
+    closeHour: 19,                               // 19h00 (dernier RDV doit se terminer avant)
+    slotStepMinutes: 15,                         // résolution des créneaux
+    closedDays: [0],                             // 0=dimanche, 1=lundi, 2=mardi, … (ex: [0, 1] = fermé dimanche ET lundi)
+
+    // --- Prestations ---
+    // Ajoutez/supprimez librement. `duration` en minutes, `price` en unités de `currency`.
+    services: [
+      { id: 'coupe-h',   name: 'Coupe homme',       duration: 30,  price: 25 },
+      { id: 'coupe-f',   name: 'Coupe femme',       duration: 45,  price: 38 },
+      { id: 'brushing',  name: 'Brushing',          duration: 30,  price: 22 },
+      { id: 'coupe-br',  name: 'Coupe + Brushing',  duration: 60,  price: 50 },
+      { id: 'couleur',   name: 'Couleur',           duration: 90,  price: 65 },
+      { id: 'meches',    name: 'Mèches / Balayage', duration: 120, price: 85 },
+    ],
+  };
+  // ============================================================
+  // Fin de la configuration — pas besoin d'éditer en dessous
+  // ============================================================
+
+  // Constantes dérivées de la config (n'éditez pas en dessous)
+  const SERVICES    = SALON_CONFIG.services;
+  const OPEN_HOUR   = SALON_CONFIG.openHour;
+  const CLOSE_HOUR  = SALON_CONFIG.closeHour;
+  const SLOT_STEP   = SALON_CONFIG.slotStepMinutes;
+  const CLOSED_DAYS = SALON_CONFIG.closedDays;
+  const STORAGE_KEY = 'bookings_' + SALON_CONFIG.id;
+  const CURRENCY    = SALON_CONFIG.currency;
+
+  // Convertit un #rrggbb en rgba(r,g,b,a) — utilisé pour éclaircir la couleur d'accent
+  function hexToRgba(hex, a) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.slice(0,2), 16);
+    const g = parseInt(h.slice(2,4), 16);
+    const b = parseInt(h.slice(4,6), 16);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  // Applique la config au DOM (titre, en-tête, couleurs, footers)
+  function applyConfig() {
+    const fullName = `${SALON_CONFIG.brandPrefix} ${SALON_CONFIG.brandAccent}`;
+    document.title = SALON_CONFIG.pageTitle || `${fullName} — Réservation`;
+
+    document.documentElement.style.setProperty('--accent', SALON_CONFIG.accentColor);
+    document.documentElement.style.setProperty('--gold', SALON_CONFIG.goldColor);
+    document.documentElement.style.setProperty('--accent-soft', hexToRgba(SALON_CONFIG.accentColor, 0.15));
+
+    const brand = document.querySelector('header .brand');
+    if (brand) brand.innerHTML = `${SALON_CONFIG.brandPrefix} <span>${SALON_CONFIG.brandAccent}</span>`;
+
+    const tagline = document.querySelector('header .tagline');
+    if (tagline) tagline.textContent = SALON_CONFIG.tagline;
+
+    const adminTitle = document.querySelector('.admin-title');
+    if (adminTitle) adminTitle.innerHTML = `Espace ${SALON_CONFIG.brandPrefix} <span>${SALON_CONFIG.brandAccent}</span>`;
+
+    const pubFoot = document.getElementById('publicFooter');
+    if (pubFoot) pubFoot.textContent = `${fullName} · Démo de réservation en ligne · Données stockées localement dans votre navigateur`;
+    const admFoot = document.getElementById('adminFooter');
+    if (admFoot) admFoot.textContent = `${fullName} · Espace gérant · Données locales (démo)`;
+  }
 
   const DAY_SHORT = ['DIM','LUN','MAR','MER','JEU','VEN','SAM'];
   const DAY_LONG  = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
@@ -788,7 +854,7 @@
           <div class="name">${s.name}</div>
           <div class="meta">${formatDuration(s.duration)}</div>
         </div>
-        <div class="service-price">${s.price} €</div>
+        <div class="service-price">${s.price} ${CURRENCY}</div>
       `;
       el.addEventListener('click', () => selectService(s));
       wrap.appendChild(el);
@@ -929,7 +995,7 @@
     const dayName = DAY_LONG[d.getDay()];
     const formattedDate = `${d.getDate()} ${MONTH_LONG[d.getMonth()]} ${d.getFullYear()}`;
     $('#summary').innerHTML = `
-      <div class="line"><strong>${state.service.name}</strong> · ${formatDuration(state.service.duration)} · ${state.service.price} €</div>
+      <div class="line"><strong>${state.service.name}</strong> · ${formatDuration(state.service.duration)} · ${state.service.price} ${CURRENCY}</div>
       <div class="line">${dayName} ${formattedDate} à <strong>${state.slot}</strong></div>
     `;
   }
@@ -1020,7 +1086,7 @@
       <div class="row"><span class="lbl">Heure</span><span>${b.slot}</span></div>
       <div class="row"><span class="lbl">Durée</span><span>${formatDuration(b.duration)}</span></div>
       <div class="row"><span class="lbl">Au nom de</span><span>${b.customer.name}</span></div>
-      <div class="row"><span class="lbl">Total</span><span>${b.price} €</span></div>
+      <div class="row"><span class="lbl">Total</span><span>${b.price} ${CURRENCY}</span></div>
     `;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1072,7 +1138,7 @@
     $('#statsGrid').innerHTML = `
       <div class="stat-card"><div class="stat-label">À venir</div><div class="stat-value">${upcoming.length}</div></div>
       <div class="stat-card gold"><div class="stat-label">Aujourd'hui</div><div class="stat-value">${todayBks.length}</div></div>
-      <div class="stat-card success"><div class="stat-label">CA prévu</div><div class="stat-value">${revenue} €</div></div>
+      <div class="stat-card success"><div class="stat-label">CA prévu</div><div class="stat-value">${revenue} ${CURRENCY}</div></div>
       <div class="stat-card muted"><div class="stat-label">Annulés</div><div class="stat-value">${cancelled.length}</div></div>
     `;
 
@@ -1129,7 +1195,7 @@
           ${b.customer.note ? `<div class="b-note">💬 ${escapeHtml(b.customer.note)}</div>` : ''}
         </div>
         <div class="b-actions">
-          <div class="b-price">${b.price} €</div>
+          <div class="b-price">${b.price} ${CURRENCY}</div>
           ${(!cancelled && !past) ? `<button data-id="${b.id}" class="cancel-btn">Annuler</button>` : ''}
           <button data-id="${b.id}" class="delete-btn">Supprimer</button>
         </div>
@@ -1171,7 +1237,7 @@
       alert("Aucune réservation à exporter.");
       return;
     }
-    const headers = ['Référence','Date','Heure','Service','Durée (min)','Prix (€)','Client','Téléphone','Email','Note','Statut','Créé le'];
+    const headers = ['Référence','Date','Heure','Service','Durée (min)',`Prix (${CURRENCY})`,'Client','Téléphone','Email','Note','Statut','Créé le'];
     const rows = all.map(b => [
       b.id, b.date, b.slot, b.service, b.duration, b.price,
       b.customer.name, b.customer.phone, b.customer.email,
@@ -1188,7 +1254,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `reservations-salon-eclat-${isoDate(new Date())}.csv`;
+    a.download = `reservations-${SALON_CONFIG.id}-${isoDate(new Date())}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1207,6 +1273,7 @@
   document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
 
   // ----- Init / Routing -----
+  applyConfig();
   const params = new URLSearchParams(window.location.search);
   if (params.has('admin')) {
     showAdmin();
