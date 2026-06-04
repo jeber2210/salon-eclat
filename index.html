@@ -385,6 +385,188 @@
 
   .hidden { display: none !important; }
 
+  /* ===== ADMIN ===== */
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 24px 0 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .admin-title {
+    font-family: 'Georgia', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+  }
+  .admin-title span { color: var(--accent); font-style: italic; }
+  .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .admin-actions a, .admin-actions button {
+    padding: 9px 16px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .admin-actions a:hover, .admin-actions button:hover { border-color: var(--accent); color: var(--accent); }
+  .admin-actions .primary-action {
+    background: var(--accent); color: white; border-color: var(--accent);
+  }
+  .admin-actions .primary-action:hover { background: #8e3830; color: white; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    border-left: 3px solid var(--accent);
+  }
+  .stat-card .stat-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .stat-card .stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 4px;
+  }
+  .stat-card.gold { border-left-color: var(--gold); }
+  .stat-card.success { border-left-color: var(--success); }
+  .stat-card.muted { border-left-color: var(--ink-soft); }
+
+  .filter-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+  }
+  .filter-tab {
+    padding: 8px 14px;
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: inherit;
+    font-weight: 600;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .filter-tab:hover { color: var(--ink); }
+  .filter-tab.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+
+  .bookings-list { display: flex; flex-direction: column; gap: 10px; }
+  .booking-card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    gap: 16px;
+    align-items: center;
+  }
+  .booking-card.cancelled { opacity: 0.55; }
+  .booking-card.cancelled .b-service { text-decoration: line-through; }
+  .booking-card.past { opacity: 0.75; }
+  .booking-date {
+    text-align: center;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 8px 4px;
+  }
+  .booking-card.cancelled .booking-date { background: var(--closed); }
+  .booking-card.past .booking-date { background: var(--bg); }
+  .b-day { font-size: 0.7rem; text-transform: uppercase; color: var(--accent); letter-spacing: 1px; font-weight: 700; }
+  .booking-card.cancelled .b-day, .booking-card.past .b-day { color: var(--ink-soft); }
+  .b-num { font-size: 1.4rem; font-weight: 700; color: var(--ink); }
+  .b-month { font-size: 0.7rem; color: var(--ink-soft); text-transform: uppercase; }
+  .b-time { font-size: 0.85rem; color: var(--ink); margin-top: 2px; font-weight: 600; }
+
+  .b-main .b-service { font-weight: 700; font-size: 1rem; }
+  .b-main .b-customer { color: var(--ink); font-size: 0.9rem; margin-top: 4px; }
+  .b-main .b-meta { color: var(--ink-soft); font-size: 0.82rem; margin-top: 2px; }
+  .b-main .b-note {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-top: 4px;
+    padding: 4px 8px;
+    background: var(--bg);
+    border-radius: 6px;
+    display: inline-block;
+  }
+  .b-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .b-badge.cancelled { background: var(--closed); color: var(--ink-soft); }
+  .b-badge.today { background: var(--gold); color: #5a3e15; }
+
+  .b-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .b-actions .b-price { font-weight: 700; color: var(--accent); font-size: 1rem; }
+  .b-actions button {
+    padding: 6px 12px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: inherit;
+    color: var(--ink-soft);
+    transition: all 0.12s;
+  }
+  .b-actions button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state h3 { font-family: 'Georgia', serif; font-weight: 400; font-size: 1.3rem; color: var(--ink); margin-bottom: 6px; }
+
+  @media (max-width: 600px) {
+    .booking-card {
+      grid-template-columns: 70px 1fr;
+      grid-template-rows: auto auto;
+    }
+    .b-actions { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+  }
+
   footer {
     text-align: center;
     color: var(--ink-soft);
@@ -483,8 +665,32 @@
     <button class="primary" id="newBookingBtn">Nouvelle réservation</button>
   </section>
 
+  <!-- ===== ADMIN VIEW (URL ?admin) ===== -->
+  <div id="adminApp" class="hidden">
+    <div class="admin-header">
+      <div class="admin-title">Espace Salon <span>Éclat</span></div>
+      <div class="admin-actions">
+        <a href="?" title="Retour à la réservation publique">← Vue cliente</a>
+        <button id="exportCsvBtn" class="primary-action" title="Télécharger la liste en CSV">⬇ Export CSV</button>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="filter-tabs" id="filterTabs">
+      <button class="filter-tab active" data-filter="upcoming">À venir</button>
+      <button class="filter-tab" data-filter="today">Aujourd'hui</button>
+      <button class="filter-tab" data-filter="past">Passés</button>
+      <button class="filter-tab" data-filter="cancelled">Annulés</button>
+      <button class="filter-tab" data-filter="all">Tous</button>
+    </div>
+
+    <div class="bookings-list" id="bookingsList"></div>
+  </div>
+
   <footer>
-    Salon Éclat · Démo de réservation en ligne · Données stockées localement dans votre navigateur
+    <span id="publicFooter">Salon Éclat · Démo de réservation en ligne · Données stockées localement dans votre navigateur</span>
+    <span id="adminFooter" class="hidden">Salon Éclat · Espace gérant · Données locales (démo)</span>
   </footer>
 
 </div>
@@ -831,8 +1037,182 @@
     setStep(1);
   });
 
-  // ----- Init -----
-  renderServices();
+  // ===== ADMIN VIEW =====
+  let adminFilter = 'upcoming';
+
+  function showAdmin() {
+    document.querySelector('header').classList.add('hidden');
+    $('#stepper').classList.add('hidden');
+    $('#bookingFlow').classList.add('hidden');
+    $('#confirmation').classList.add('hidden');
+    $('#publicFooter').classList.add('hidden');
+    $('#adminFooter').classList.remove('hidden');
+    $('#adminApp').classList.remove('hidden');
+    renderAdmin();
+  }
+
+  function isPastBooking(b) {
+    const end = new Date(b.date + 'T' + b.slot);
+    end.setMinutes(end.getMinutes() + b.duration);
+    return end < new Date();
+  }
+  function isTodayBooking(b) { return b.date === isoDate(new Date()); }
+
+  function renderAdmin() {
+    const all = loadBookings();
+    const today = isoDate(new Date());
+
+    // Stats
+    const upcoming = all.filter(b => b.status !== 'cancelled' && !isPastBooking(b));
+    const todayBks = all.filter(b => b.status !== 'cancelled' && b.date === today);
+    const cancelled = all.filter(b => b.status === 'cancelled');
+    const revenue = all.filter(b => b.status !== 'cancelled' && !isPastBooking(b))
+                       .reduce((sum, b) => sum + b.price, 0);
+
+    $('#statsGrid').innerHTML = `
+      <div class="stat-card"><div class="stat-label">À venir</div><div class="stat-value">${upcoming.length}</div></div>
+      <div class="stat-card gold"><div class="stat-label">Aujourd'hui</div><div class="stat-value">${todayBks.length}</div></div>
+      <div class="stat-card success"><div class="stat-label">CA prévu</div><div class="stat-value">${revenue} €</div></div>
+      <div class="stat-card muted"><div class="stat-label">Annulés</div><div class="stat-value">${cancelled.length}</div></div>
+    `;
+
+    // Filter
+    let list = all.slice();
+    if (adminFilter === 'upcoming') list = list.filter(b => b.status !== 'cancelled' && !isPastBooking(b));
+    else if (adminFilter === 'today') list = list.filter(b => b.status !== 'cancelled' && b.date === today);
+    else if (adminFilter === 'past') list = list.filter(b => b.status !== 'cancelled' && isPastBooking(b));
+    else if (adminFilter === 'cancelled') list = list.filter(b => b.status === 'cancelled');
+
+    // Sort
+    list.sort((a, b) => {
+      const k = (x) => x.date + 'T' + x.slot;
+      return adminFilter === 'past' ? (k(b) > k(a) ? 1 : -1) : (k(a) > k(b) ? 1 : -1);
+    });
+
+    // Render list
+    const wrap = $('#bookingsList');
+    if (!list.length) {
+      wrap.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📅</div>
+          <h3>Aucune réservation à afficher</h3>
+          <div>Essayez un autre filtre, ou créez une réservation depuis la <a href="?">vue cliente</a>.</div>
+        </div>
+      `;
+      return;
+    }
+
+    wrap.innerHTML = '';
+    list.forEach(b => {
+      const d = new Date(b.date + 'T00:00');
+      const cancelled = b.status === 'cancelled';
+      const past = !cancelled && isPastBooking(b);
+      const isToday = !cancelled && !past && b.date === today;
+
+      const card = document.createElement('div');
+      card.className = 'booking-card' + (cancelled ? ' cancelled' : '') + (past ? ' past' : '');
+      card.innerHTML = `
+        <div class="booking-date">
+          <div class="b-day">${DAY_SHORT[d.getDay()]}</div>
+          <div class="b-num">${d.getDate()}</div>
+          <div class="b-month">${MONTH_LONG[d.getMonth()].slice(0,4)}</div>
+          <div class="b-time">${b.slot}</div>
+        </div>
+        <div class="b-main">
+          <div class="b-service">
+            ${b.service}
+            ${isToday ? '<span class="b-badge today">Aujourd\'hui</span>' : ''}
+            ${cancelled ? '<span class="b-badge cancelled">Annulé</span>' : ''}
+          </div>
+          <div class="b-customer">${b.customer.name}</div>
+          <div class="b-meta">${b.customer.phone} · ${b.customer.email} · ${formatDuration(b.duration)}</div>
+          ${b.customer.note ? `<div class="b-note">💬 ${escapeHtml(b.customer.note)}</div>` : ''}
+        </div>
+        <div class="b-actions">
+          <div class="b-price">${b.price} €</div>
+          ${(!cancelled && !past) ? `<button data-id="${b.id}" class="cancel-btn">Annuler</button>` : ''}
+          <button data-id="${b.id}" class="delete-btn">Supprimer</button>
+        </div>
+      `;
+      wrap.appendChild(card);
+    });
+
+    // Wire up buttons
+    wrap.querySelectorAll('.cancel-btn').forEach(btn => {
+      btn.addEventListener('click', () => cancelBooking(btn.dataset.id));
+    });
+    wrap.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', () => deleteBooking(btn.dataset.id));
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function cancelBooking(id) {
+    if (!confirm("Annuler ce rendez-vous ? Le client n'en sera pas notifié dans cette démo.")) return;
+    const all = loadBookings();
+    const b = all.find(x => x.id === id);
+    if (b) { b.status = 'cancelled'; saveBookings(all); renderAdmin(); }
+  }
+
+  function deleteBooking(id) {
+    if (!confirm("Supprimer définitivement cette réservation ?")) return;
+    let all = loadBookings();
+    all = all.filter(x => x.id !== id);
+    saveBookings(all);
+    renderAdmin();
+  }
+
+  function exportCSV() {
+    const all = loadBookings();
+    if (!all.length) {
+      alert("Aucune réservation à exporter.");
+      return;
+    }
+    const headers = ['Référence','Date','Heure','Service','Durée (min)','Prix (€)','Client','Téléphone','Email','Note','Statut','Créé le'];
+    const rows = all.map(b => [
+      b.id, b.date, b.slot, b.service, b.duration, b.price,
+      b.customer.name, b.customer.phone, b.customer.email,
+      b.customer.note || '', b.status, b.createdAt
+    ]);
+    const csv = [headers, ...rows]
+      .map(row => row.map(cell => {
+        const v = String(cell ?? '');
+        return /[",;\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+      }).join(';'))
+      .join('\r\n');
+
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `reservations-salon-eclat-${isoDate(new Date())}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // Filter tabs
+  document.getElementById('filterTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.filter-tab');
+    if (!btn) return;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    adminFilter = btn.dataset.filter;
+    renderAdmin();
+  });
+  document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+  // ----- Init / Routing -----
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('admin')) {
+    showAdmin();
+  } else {
+    renderServices();
+  }
 </script>
 
 </body>
